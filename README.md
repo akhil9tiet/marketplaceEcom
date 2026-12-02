@@ -1,13 +1,14 @@
-# WhatsApp Gallery Showcase
+# Marketplace
 
-A scrollytelling gallery for WhatsApp images with an admin portal.
+A scrollytelling gallery for marketplace listings, with an admin portal.
+Live at https://akhil9tiet.github.io/marketplaceEcom/
 
 ## Features
 
 - **Public Gallery**: A vertical scroll experience with reveal animations and a sticky details overlay.
-- **Admin Portal**: A hidden dashboard (`/starDelta`) to manage listings.
+- **Admin Portal**: A hidden dashboard route to manage listings.
 - **Responsive Design**: Optimized for mobile and desktop.
-- **Local Storage**: Data is persisted in the browser's local storage.
+- **Backend**: Listings are stored in Supabase; images are served from Cloudinary.
 
 ## Getting Started
 
@@ -16,15 +17,29 @@ A scrollytelling gallery for WhatsApp images with an admin portal.
     npm install
     ```
 
-2.  **Run Development Server**:
+2.  **Configure Environment**:
+    Copy `.env.example` to `.env` and fill in your Supabase project URL and
+    anon key. Never commit `.env` (it is gitignored). The anon key is public
+    client config — row-level security protects the data — but the
+    `service_role` key must never appear in this repo.
+
+3.  **Run Development Server**:
     ```bash
     npm run dev
     ```
 
-3.  **Build for Production**:
+4.  **Build for Production**:
     ```bash
     npm run build
     ```
+
+## Deployment
+
+Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds the
+site and publishes `dist/` to the `gh-pages` branch. The build reads
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the repository's
+Actions variables (Settings → Secrets and variables → Actions → Variables);
+without them the app throws on load.
 
 ## Project Structure
 
@@ -32,18 +47,7 @@ A scrollytelling gallery for WhatsApp images with an admin portal.
     -   `ScrollGallery`: Components for the public gallery.
     -   `Admin`: Components for the admin dashboard.
     -   `Shared`: Common UI elements (Button, Input, etc.).
--   `src/hooks`: Custom hooks (`useActiveSection`, `useLocalDataStore`).
+-   `src/hooks`: Custom hooks (`useActiveSection`, `useSupabaseStore`).
 -   `src/pages`: Page components (`Home`, `Admin`).
+-   `src/lib`: Supabase client setup.
 -   `src/data`: Default listings data.
-
-## Adding a Real Backend
-
-Currently, the app uses `localStorage` to persist data. To add a real backend (e.g., Firebase, Supabase, or a custom API):
-
-1.  **Create an API Service**: Replace `useLocalDataStore` with a service that fetches data from your API.
-2.  **Update Hooks**: Modify `useLocalDataStore` to use `useEffect` for fetching data and `mutation` functions for updates.
-3.  **Image Storage**: Instead of storing base64 strings, upload images to a storage bucket (e.g., AWS S3, Firebase Storage) and store the URL in the database.
-
-## Admin Access
-
-Access the admin portal at `/starDelta`. In a real application, you should add authentication (e.g., login screen) to protect this route.
